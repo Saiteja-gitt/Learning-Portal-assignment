@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pathway — Learning Portal</title>
+<style>
+:root {
+  --paper: #faf9f5; --ink: #1c2340; --ink-soft: #565c78; --line: #e4e1d8;
+  --gold: #b9812f; --gold-deep: #92621f; --card: #fff;
+  --shadow: 0 1px 2px rgba(28,35,64,.05), 0 8px 24px rgba(28,35,64,.06);
+  --radius: 14px; --serif: Georgia, serif; --sans: -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); user-select:none; }
+img, video { user-drag:none; }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding:20px 40px; border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:8px; font-family:var(--serif); font-weight:700; font-size:20px; }
+.brand-mark { color:var(--gold); }
+.protected-badge { font-size:12px; color:var(--ink-soft); background:#f1efe6; padding:6px 12px; border-radius:999px; border:1px solid var(--line); }
+.view { max-width:1100px; margin:0 auto; padding:40px; }
+.hero { max-width:640px; margin-bottom:48px; }
+.hero h1 { font-family:var(--serif); font-size:40px; font-weight:700; line-height:1.15; margin:0 0 14px; }
+.hero p { color:var(--ink-soft); font-size:16px; line-height:1.6; margin:0; }
+.section-label { font-family:var(--serif); font-size:15px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gold-deep); margin:0 0 18px; }
+.portal-section { margin-bottom:44px; }
+.video-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+.video-card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:transform .15s,box-shadow .15s; }
+.video-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.video-card .thumb { aspect-ratio:16/9; background:linear-gradient(135deg,#1c2340,#384268); display:flex; align-items:center; justify-content:center; color:#fff; font-size:28px; position:relative; }
+.video-card .thumb .progress-sliver { position:absolute; bottom:0; left:0; height:4px; background:var(--gold); }
+.video-card .body { padding:14px 16px 16px; }
+.video-card h4 { margin:0 0 4px; font-size:15px; font-weight:700; }
+.video-card p { margin:0; font-size:13px; color:var(--ink-soft); }
+.video-card .duration { font-size:12px; color:var(--ink-soft); margin-top:8px; display:block; }
+.back-btn { background:none; border:none; color:var(--ink-soft); font-size:14px; cursor:pointer; padding:0 0 20px; font-family:var(--sans); }
+.back-btn:hover { color:var(--ink); }
+.player-layout { display:grid; grid-template-columns:1fr 300px; gap:32px; align-items:start; }
+@media (max-width:800px){ .player-layout{ grid-template-columns:1fr; } }
+.video-shell { position:relative; background:#000; border-radius:var(--radius); overflow:hidden; aspect-ratio:16/9; }
+#video { width:100%; height:100%; display:block; }
+.watermark { position:absolute; bottom:14px; right:18px; color:rgba(255,255,255,.55); font-size:12px; pointer-events:none; }
+.privacy-shield { position:absolute; inset:0; background:rgba(10,12,24,.92); display:none; align-items:center; justify-content:center; text-align:center; color:#fff; }
+.privacy-shield.active { display:flex; }
+.shield-message span { font-size:28px; display:block; margin-bottom:10px; }
+.shield-message p { margin:0; font-size:14px; line-height:1.5; color:#cfd2e0; }
+.player-meta { margin-top:18px; }
+.player-meta h2 { font-family:var(--serif); font-size:24px; margin:0 0 6px; }
+.muted { color:var(--ink-soft); }
+.muted.small { font-size:13px; }
+.progress-track { margin-top:14px; height:4px; background:var(--line); border-radius:4px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--gold); width:0%; }
+.bookmark-toolbar { margin-top:20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.time-readout { font-variant-numeric:tabular-nums; color:var(--ink-soft); font-size:14px; }
+.btn { font-family:var(--sans); font-size:14px; font-weight:700; padding:10px 18px; border-radius:999px; border:none; cursor:pointer; }
+.btn.primary { background:var(--ink); color:#fff; }
+.btn.primary:hover { background:#2b3358; }
+.btn.ghost { background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
+.bookmark-col h3 { font-family:var(--serif); font-size:17px; margin:4px 0 14px; }
+.bookmark-list { list-style:none; margin:0; padding:0; position:relative; }
+.bookmark-list::before { content:''; position:absolute; left:7px; top:6px; bottom:6px; width:1.5px; background:var(--line); }
+.bookmark-item { position:relative; padding:0 0 18px 26px; cursor:pointer; }
+.bookmark-item::before { content:''; position:absolute; left:0; top:4px; width:15px; height:15px; border-radius:50%; background:var(--paper); border:2.5px solid var(--gold); }
+.bookmark-item:hover .bm-title { color:var(--gold-deep); }
+.bm-time { font-size:13px; color:var(--ink-soft); display:block; font-weight:600; }
+.bm-title { font-size:14px; font-weight:500; margin-top:2px; }
+.bm-actions { margin-top:6px; display:flex; gap:10px; }
+.bm-actions button { background:none; border:none; font-size:12px; color:var(--ink-soft); cursor:pointer; padding:0; }
+.bm-actions button:hover { color:var(--ink); text-decoration:underline; }
+.modal-backdrop { position:fixed; inset:0; background:rgba(28,35,64,.35); display:none; align-items:center; justify-content:center; z-index:50; }
+.modal-backdrop.active { display:flex; }
+.modal { background:#fff; border-radius:var(--radius); padding:26px; width:340px; box-shadow:var(--shadow); }
+.modal h3 { font-family:var(--serif); margin:0 0 6px; font-size:18px; }
+.modal input { width:100%; margin-top:14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; }
+.modal-actions { margin-top:18px; display:flex; justify-content:flex-end; gap:10px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">&#9670;</span><span>Pathway</span></div>
+  <span class="protected-badge">&#128737; Protected viewing</span>
+</header>
+
+<main id="portal-view" class="view">
+  <section class="hero">
+    <h1>Pick up where curiosity left off.</h1>
+    <p>A focused course library with video bookmarks that remember your exact spot &mdash; down to the second.</p>
+  </section>
+  <section class="portal-section" id="continue-section" style="display:none;">
+    <h2 class="section-label">Continue watching</h2>
+    <div class="video-grid" id="continue-grid"></div>
+  </section>
+  <section class="portal-section">
+    <h2 class="section-label">All courses</h2>
+    <div class="video-grid" id="video-grid"></div>
+  </section>
+</main>
+
+<main id="player-view" class="view" style="display:none;">
+  <button class="back-btn" id="back-btn">&larr; Back to courses</button>
+  <div class="player-layout">
+    <div class="player-col">
+      <div class="video-shell" id="video-shell">
+        <video id="video" playsinline controlsList="nodownload" controls></video>
+        <div id="load-fallback" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#11142a;color:#fff;text-align:center;padding:20px;">
+          <div>
+            <p style="margin:0 0 12px;font-size:14px;color:#cfd2e0;">Sample video didn't load (likely no internet access to the demo CDN).<br>Pick any video file from your computer to test playback instead:</p>
+            <input type="file" id="local-file-input" accept="video/*" style="color:#fff;" />
+          </div>
+        </div>
+        <div class="watermark" id="watermark"></div>
+        <div class="privacy-shield" id="privacy-shield">
+          <div class="shield-message"><span>&#128737;</span><p>Playback paused &mdash; this window lost focus.<br>Return to this tab to resume.</p></div>
+        </div>
+      </div>
+      <div class="player-meta">
+        <h2 id="player-title">Video title</h2>
+        <p id="player-desc" class="muted"></p>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="bookmark-toolbar">
+        <button class="btn primary" id="add-bookmark-btn">&#128204; Bookmark this moment</button>
+        <span class="time-readout" id="time-readout">00:00</span>
+      </div>
+    </div>
+    <aside class="bookmark-col">
+      <h3>Your bookmarks</h3>
+      <p class="muted small" id="bookmark-empty">No bookmarks yet &mdash; click "Bookmark this moment" while watching.</p>
+      <ul class="bookmark-list" id="bookmark-list"></ul>
+    </aside>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <h3>Name this bookmark</h3>
+    <p class="muted small">Timestamp <strong id="modal-timestamp"></strong> &mdash; optional, leave blank for just the time.</p>
+    <input type="text" id="modal-input" placeholder="e.g. Key formula explained" maxlength="60" />
+    <div class="modal-actions">
+      <button class="btn ghost" id="modal-cancel">Cancel</button>
+      <button class="btn primary" id="modal-save">Save bookmark</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COURSES = [
+  { id:"intro-to-motion", title:"Introduction to Motion Graphics", description:"A gentle, visual introduction to timing and movement.", duration:"9:56", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4" },
+  { id:"storytelling-basics", title:"Storytelling Basics", description:"How short-form narratives build tension and payoff.", duration:"10:34", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
+  { id:"world-building", title:"World-Building Fundamentals", description:"Constructing believable settings from first principles.", duration:"14:48", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4" },
+  { id:"pacing-and-rhythm", title:"Pacing & Rhythm", description:"Why scenes breathe the way they do.", duration:"12:14", src:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" }
+];
+
+const STORAGE_BOOKMARKS = "pathway_bookmarks";
+const STORAGE_PROGRESS = "pathway_progress";
+const $ = (s) => document.querySelector(s);
+
+function loadJSON(key, fallback){ try{ const r=localStorage.getItem(key); return r?JSON.parse(r):fallback; }catch{ return fallback; } }
+function saveJSON(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+function getBookmarks(id){ return loadJSON(STORAGE_BOOKMARKS,{})[id] || []; }
+function setBookmarks(id, list){ const all=loadJSON(STORAGE_BOOKMARKS,{}); all[id]=list; saveJSON(STORAGE_BOOKMARKS, all); }
+function getProgress(id){ return loadJSON(STORAGE_PROGRESS,{})[id] || null; }
+function setProgress(id, time, duration){ const all=loadJSON(STORAGE_PROGRESS,{}); all[id]={time,duration,updatedAt:Date.now()}; saveJSON(STORAGE_PROGRESS, all); }
+function formatTime(s){ s=Math.max(0,Math.floor(s||0)); const m=Math.floor(s/60), sec=s%60; return m+":"+String(sec).padStart(2,"0"); }
+
+let currentCourse=null, pendingBookmarkTime=null, editingBookmarkId=null;
+
+function renderPortal(){
+  const grid=$("#video-grid"), continueGrid=$("#continue-grid"), continueSection=$("#continue-section");
+  grid.innerHTML=""; continueGrid.innerHTML="";
+  const inProgress = COURSES.filter(c=>{ const p=getProgress(c.id); return p && p.duration && p.time>5 && p.time<p.duration-5; });
+  if(inProgress.length){ continueSection.style.display=""; inProgress.forEach(c=>continueGrid.appendChild(buildCard(c))); }
+  else { continueSection.style.display="none"; }
+  COURSES.forEach(c=>grid.appendChild(buildCard(c)));
+}
+
+function buildCard(course){
+  const card=document.createElement("div");
+  card.className="video-card";
+  const progress=getProgress(course.id);
+  const pct = progress && progress.duration ? Math.min(100,(progress.time/progress.duration)*100) : 0;
+  card.innerHTML = '<div class="thumb">&#9654;' + (pct>0 ? '<div class="progress-sliver" style="width:'+pct+'%"></div>' : '') + '</div>' +
+    '<div class="body"><h4>'+course.title+'</h4><p>'+course.description+'</p><span class="duration">'+course.duration+'</span></div>';
+  card.addEventListener("click", ()=>openPlayer(course));
+  return card;
+}
+
+const video=$("#video");
+
+function openPlayer(course){
+  currentCourse=course;
+  $("#portal-view").style.display="none";
+  $("#player-view").style.display="";
+  $("#player-title").textContent=course.title;
+  $("#player-desc").textContent=course.description;
+  $("#watermark").textContent=course.title+" \u00b7 viewer session";
+  video.src=course.src;
+  video.currentTime=0;
+  const saved=getProgress(course.id);
+  video.addEventListener("loadedmetadata", ()=>{ if(saved && saved.time>3 && saved.time<video.duration-3){ video.currentTime=saved.time; } }, {once:true});
+  renderBookmarks();
+  $("#load-fallback").style.display="none";
+  video.play().catch(()=>{});
+}
+
+video.addEventListener("error", ()=>{ $("#load-fallback").style.display="flex"; });
+video.addEventListener("playing", ()=>{ $("#load-fallback").style.display="none"; });
+$("#local-file-input").addEventListener("change", (e)=>{
+  const file=e.target.files[0];
+  if(file){ video.src=URL.createObjectURL(file); video.play().catch(()=>{}); $("#load-fallback").style.display="none"; }
+});
+
+function closePlayer(){
+  video.pause(); video.removeAttribute("src"); video.load();
+  $("#player-view").style.display="none";
+  $("#portal-view").style.display="";
+  renderPortal();
+}
+$("#back-btn").addEventListener("click", closePlayer);
+
+video.addEventListener("timeupdate", ()=>{
+  if(!currentCourse || !video.duration) return;
+  $("#time-readout").textContent=formatTime(video.currentTime);
+  $("#progress-fill").style.width=(video.currentTime/video.duration*100)+"%";
+  setProgress(currentCourse.id, video.currentTime, video.duration);
+});
+
+function renderBookmarks(){
+  const list=$("#bookmark-list"), empty=$("#bookmark-empty");
+  const bookmarks=getBookmarks(currentCourse.id).sort((a,b)=>a.time-b.time);
+  list.innerHTML="";
+  empty.style.display = bookmarks.length===0 ? "" : "none";
+  bookmarks.forEach(bm=>{
+    const li=document.createElement("li");
+    li.className="bookmark-item";
+    li.innerHTML = '<span class="bm-time">'+formatTime(bm.time)+'</span>' +
+      '<div class="bm-title">'+(bm.label||"Untitled bookmark")+'</div>' +
+      '<div class="bm-actions"><button data-action="rename">Rename</button><button data-action="delete">Delete</button></div>';
+    li.querySelector(".bm-title").addEventListener("click", ()=>{ video.currentTime=bm.time; video.play().catch(()=>{}); });
+    li.querySelector(".bm-time").addEventListener("click", ()=>{ video.currentTime=bm.time; video.play().catch(()=>{}); });
+    li.querySelector('[data-action="delete"]').addEventListener("click", (e)=>{ e.stopPropagation(); setBookmarks(currentCourse.id, getBookmarks(currentCourse.id).filter(b=>b.id!==bm.id)); renderBookmarks(); });
+    li.querySelector('[data-action="rename"]').addEventListener("click", (e)=>{ e.stopPropagation(); editingBookmarkId=bm.id; openModal(bm.time, bm.label); });
+    list.appendChild(li);
+  });
+}
+
+$("#add-bookmark-btn").addEventListener("click", ()=>{ editingBookmarkId=null; openModal(video.currentTime, ""); });
+
+function openModal(time, existingLabel){
+  pendingBookmarkTime=time;
+  $("#modal-timestamp").textContent=formatTime(time);
+  $("#modal-input").value=existingLabel||"";
+  $("#modal-backdrop").classList.add("active");
+  $("#modal-input").focus();
+}
+function closeModal(){ $("#modal-backdrop").classList.remove("active"); pendingBookmarkTime=null; editingBookmarkId=null; }
+$("#modal-cancel").addEventListener("click", closeModal);
+$("#modal-backdrop").addEventListener("click", (e)=>{ if(e.target.id==="modal-backdrop") closeModal(); });
+$("#modal-save").addEventListener("click", ()=>{
+  const label=$("#modal-input").value.trim();
+  const bookmarks=getBookmarks(currentCourse.id);
+  if(editingBookmarkId){ const bm=bookmarks.find(b=>b.id===editingBookmarkId); if(bm) bm.label=label; }
+  else { bookmarks.push({ id:"bm_"+Date.now()+"_"+Math.floor(Math.random()*1000), time:pendingBookmarkTime, label }); }
+  setBookmarks(currentCourse.id, bookmarks);
+  renderBookmarks();
+  closeModal();
+});
+
+$("#video-shell").addEventListener("contextmenu", (e)=>e.preventDefault());
+function showShield(){ $("#privacy-shield").classList.add("active"); video.pause(); }
+function hideShield(){ $("#privacy-shield").classList.remove("active"); }
+document.addEventListener("visibilitychange", ()=>{ if(currentCourse && document.hidden) showShield(); });
+window.addEventListener("blur", ()=>{ if(currentCourse) showShield(); });
+window.addEventListener("focus", hideShield);
+document.addEventListener("keyup", async (e)=>{
+  if(!currentCourse) return;
+  if(e.key==="PrintScreen"){
+    showShield();
+    try{ if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(""); }catch{}
+  }
+});
+
+renderPortal();
+</script>
+</body>
+</html>
